@@ -37,11 +37,20 @@ ball_dy = ball_speed * random.choice((1, -1))
 player_score = 0
 cpu_score = 0
 
+is_game_over = False
+winner = ""
+
 def reset_ball_position():
     global ball_dx, ball_dy
     ball.center = (width // 2, height // 2)
     ball_dx = ball_speed * random.choice((1, -1))
     ball_dy = ball_speed * random.choice((1, -1))
+
+def game_over(winner):
+    screen.fill(color_black)
+    text = pygame.font.SysFont("Arial", 50, bold=True)
+    render = font.render(f"{winner}", True, color_blue if winner == "Player Wins!" else color_red)
+    screen.blit(render, (width//2 - render.get_width()//2, height//2 - render.get_height()//2))
 
 # Game Loop
 while True:
@@ -54,16 +63,17 @@ while True:
             pygame.quit()
             sys.exit()
 
-    # Player Movements
-    keys = pygame.key.get_pressed()
-    if keys[pygame.K_w] and player.top > 0:
-        player.y -= paddle_speed
-    if keys[pygame.K_s] and player.bottom < height:
-        player.y += paddle_speed
+    if not is_game_over:
+        # Player Movements
+        keys = pygame.key.get_pressed()
+        if keys[pygame.K_w] and player.top > 0:
+            player.y -= paddle_speed
+        if keys[pygame.K_s] and player.bottom < height:
+            player.y += paddle_speed
 
-    # Ball movements
-    ball.x += ball_dx
-    ball.y += ball_dy
+        # Ball movements
+        ball.x += ball_dx
+        ball.y += ball_dy
 
     if ball.top <= 0 or ball.bottom >= height:
         ball_dy *= -1
@@ -90,13 +100,25 @@ while True:
         player_score += 1
         reset_ball_position()
 
-    # Drawing objects
-    pygame.draw.rect(screen, color_blue, player)
-    pygame.draw.rect(screen, color_red, cpu)
-    pygame.draw.rect(screen, color_white, ball)
+    # Game Over Condition
+    if not is_game_over:
+        if player_score == 11:
+            is_game_over = True
+            winner = "Player Wins!"
+        elif cpu_score == 11:
+            is_game_over = True
+            winner = "CPU Wins!"
 
-    # Score Display
-    score_text = font.render(f"{player_score} : {cpu_score}", True, color_white)
-    screen.blit(score_text, (width//2 - score_text.get_width()//2, 20))
+    if is_game_over:
+        game_over(winner)
+    else:
+        # Drawing objects
+        pygame.draw.rect(screen, color_blue, player)
+        pygame.draw.rect(screen, color_red, cpu)
+        pygame.draw.rect(screen, color_white, ball)
+
+        # Score Display
+        score_text = font.render(f"{player_score} : {cpu_score}", True, color_white)
+        screen.blit(score_text, (width//2 - score_text.get_width()//2, 20))
 
     pygame.display.flip()
